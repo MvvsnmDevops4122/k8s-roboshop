@@ -24,9 +24,6 @@ spec:
       containers:
         - name: frontend
           image: satyamolleti4599/frontend:1.0.0
-          envFrom:
-            - configMapRef:
-                name: frontend
           resources:
             limits:
               memory: "64Mi"
