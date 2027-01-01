@@ -38,13 +38,6 @@ spec:
           envFrom:
             - secretRef:
                 name: mysql
-          resources:
-            limits:
-              memory: "256Mi"
-              cpu: "100m"
-            requests:
-              memory: "256Mi"
-              cpu: "100m"
           ports:
             - containerPort: 3306
 ---
