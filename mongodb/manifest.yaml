@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: mongodb
-          image: satyamolleti4599/mongodb:1.0.0
+          image: satyamolleti4599/mongo:1.0.0
           resources:
             limits:
               memory: "128Mi"
