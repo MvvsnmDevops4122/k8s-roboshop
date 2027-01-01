@@ -1,10 +1,16 @@
+# API version for Namespace resource
 apiVersion: v1
-kind: Namespace 
+
+# Kubernetes resource type
+kind: Namespace
+
+# Namespace metadata
 metadata:
+  # Name of the Namespace
   name: roboshop
+
+  # Labels used to organize and identify the Namespace
   labels:
     environment: development
     project: roboshop
     team: roboshop
-
-
