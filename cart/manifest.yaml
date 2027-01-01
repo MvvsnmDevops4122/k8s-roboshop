@@ -1,14 +1,21 @@
+
+# Cart ConfigMap
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: cart
   namespace: roboshop
 data:
-  REDIS_HOST: "redis"           
-  CATALOGUE_HOST: "catalogue"   
-  CATALOGUE_PORT: "8080"        
+  # Redis service hostname
+  REDIS_HOST: "redis"
+
+  # Catalogue service hostname and port
+  CATALOGUE_HOST: "catalogue"
+  CATALOGUE_PORT: "8080"
 
 ---
+
+# Cart Deployment
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -20,11 +27,13 @@ metadata:
     tier: backend
 spec:
   replicas: 1
+  # Selects Pods matching these labels
   selector:
     matchLabels:
       project: roboshop
       component: cart
       tier: backend
+  # Pod template
   template:
     metadata:
       labels:
@@ -34,10 +43,13 @@ spec:
     spec:
       containers:
         - name: cart
+          # Cart container image
           image: satyamolleti4599/cart:1.0.0
+          # Loads environment variables from ConfigMap
           envFrom:
             - configMapRef:
                 name: cart
+          # Container CPU and memory limits and requests
           resources:
             limits:
               memory: "64Mi"
@@ -45,23 +57,27 @@ spec:
             requests:
               memory: "64Mi"
               cpu: "100m"
+          # Cart container port
           ports:
             - containerPort: 8080
 
 ---
 
-
+# Cart Service
 apiVersion: v1
 kind: Service
 metadata:
   name: cart
   namespace: roboshop
 spec:
+  # Selects Cart Pods using labels
   selector:
     project: roboshop
     component: cart
-    tier: backend 
+    tier: backend
   ports:
-    - protocol: TCP     
-      port: 8080          
-      targetPort: 8080 
+    - protocol: TCP
+      # Service port
+      port: 8080
+      # Container port where Cart listens
+      targetPort: 8080

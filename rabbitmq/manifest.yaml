@@ -1,15 +1,20 @@
 
+# RabbitMQ Secret
 apiVersion: v1
 kind: Secret
 metadata:
   name: rabbitmq
   namespace: roboshop
+# Secret type
 type: Opaque
 data:
-  RABBITMQ_DEFAULT_USER: "cm9ib3Nob3A="      
-  RABBITMQ_DEFAULT_PASS: "cm9ib3Nob3AxMjM=" 
+  # RabbitMQ default username and password (Base64 encoded)
+  RABBITMQ_DEFAULT_USER: "cm9ib3Nob3A="
+  RABBITMQ_DEFAULT_PASS: "cm9ib3Nob3AxMjM="
 
 ---
+
+# RabbitMQ Deployment
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -21,11 +26,13 @@ metadata:
     tier: db
 spec:
   replicas: 1
+  # Selects Pods matching these labels
   selector:
     matchLabels:
       project: roboshop
       component: rabbitmq
       tier: db
+  # Pod template
   template:
     metadata:
       labels:
@@ -35,26 +42,33 @@ spec:
     spec:
       containers:
         - name: rabbitmq
+          # RabbitMQ container image
           image: rabbitmq:3.13
+          # Loads environment variables from RabbitMQ Secret
           envFrom:
             - secretRef:
                 name: rabbitmq
+          # RabbitMQ messaging port
           ports:
             - containerPort: 5672
+
 ---
 
-
+# RabbitMQ Service
 apiVersion: v1
 kind: Service
 metadata:
   name: rabbitmq
   namespace: roboshop
 spec:
+  # Selects RabbitMQ Pods using labels
   selector:
     project: roboshop
     component: rabbitmq
-    tier: db 
+    tier: db
   ports:
-    - protocol: TCP     
-      port: 5672          
-      targetPort: 5672 
+    - protocol: TCP
+      # Service port
+      port: 5672
+      # Container port where RabbitMQ listens
+      targetPort: 5672

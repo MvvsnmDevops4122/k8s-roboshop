@@ -1,27 +1,40 @@
+
+# Payment Secret
 apiVersion: v1
 kind: Secret
 metadata:
   name: payment
   namespace: roboshop
+# Secret type
 type: Opaque
-data:         
-  AMQP_USER: "cm9ib3Nob3A="           
-  AMQP_PASS: "cm9ib3Nob3AxMjM="         
+data:
+  # RabbitMQ username and password (Base64 encoded)
+  AMQP_USER: "cm9ib3Nob3A="
+  AMQP_PASS: "cm9ib3Nob3AxMjM="
 
 ---
+
+# Payment ConfigMap
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: payment
   namespace: roboshop
 data:
-  CART_HOST: "cart"               
-  CART_PORT: "8080"               
-  USER_HOST: "user"               
-  USER_PORT: "8080"  
-  AMQP_HOST: "rabbitmq"                             
+  # Cart service details
+  CART_HOST: "cart"
+  CART_PORT: "8080"
+
+  # User service details
+  USER_HOST: "user"
+  USER_PORT: "8080"
+
+  # RabbitMQ service hostname
+  AMQP_HOST: "rabbitmq"
 
 ---
+
+# Payment Deployment
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -33,11 +46,13 @@ metadata:
     tier: backend
 spec:
   replicas: 1
+  # Selects Pods matching these labels
   selector:
     matchLabels:
       project: roboshop
       component: payment
       tier: backend
+  # Pod template
   template:
     metadata:
       labels:
@@ -47,12 +62,15 @@ spec:
     spec:
       containers:
         - name: payment
+          # Payment container image
           image: satyamolleti4599/payment:1.0.0
+          # Loads environment variables from ConfigMap and Secret
           envFrom:
             - configMapRef:
                 name: payment
             - secretRef:
                 name: payment
+          # Container resource limits and requests (currently commented)
           # resources:
           #   limits:
           #     memory: "64Mi"
@@ -60,23 +78,27 @@ spec:
           #   requests:
           #     memory: "64Mi"
           #     cpu: "100m"
+          # Payment container port
           ports:
             - containerPort: 8080
 
 ---
 
-
+# Payment Service
 apiVersion: v1
 kind: Service
 metadata:
   name: payment
   namespace: roboshop
 spec:
+  # Selects Payment Pods using labels
   selector:
     project: roboshop
     component: payment
-    tier: backend 
+    tier: backend
   ports:
-    - protocol: TCP     
-      port: 8080          
-      targetPort: 8080 
+    - protocol: TCP
+      # Service port
+      port: 8080
+      # Container port where Payment listens
+      targetPort: 8080

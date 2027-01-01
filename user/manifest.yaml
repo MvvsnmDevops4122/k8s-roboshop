@@ -1,13 +1,20 @@
+
+# User ConfigMap
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: user
   namespace: roboshop
 data:
+  # Redis connection URL
   REDIS_URL: "redis://redis:6379"
+
+  # MongoDB connection URL and database name
   MONGO_URL: "mongodb://mongodb:27017/users"
 
 ---
+
+# User Deployment
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,11 +26,13 @@ metadata:
     tier: backend
 spec:
   replicas: 1
+  # Selects Pods matching these labels
   selector:
     matchLabels:
       project: roboshop
       component: user
       tier: backend
+  # Pod template
   template:
     metadata:
       labels:
@@ -33,10 +42,13 @@ spec:
     spec:
       containers:
         - name: user
+          # User container image
           image: satyamolleti4599/user:1.0.0
+          # Loads environment variables from ConfigMap
           envFrom:
             - configMapRef:
                 name: user
+          # Container CPU and memory limits and requests
           resources:
             limits:
               memory: "64Mi"
@@ -44,23 +56,27 @@ spec:
             requests:
               memory: "64Mi"
               cpu: "100m"
+          # User container port
           ports:
             - containerPort: 8080
 
 ---
 
-
+# User Service
 apiVersion: v1
 kind: Service
 metadata:
   name: user
   namespace: roboshop
 spec:
+  # Selects User Pods using labels
   selector:
     project: roboshop
     component: user
-    tier: backend 
+    tier: backend
   ports:
-    - protocol: TCP     
-      port: 8080          
-      targetPort: 8080 
+    - protocol: TCP
+      # Service port
+      port: 8080
+      # Container port where User listens
+      targetPort: 8080

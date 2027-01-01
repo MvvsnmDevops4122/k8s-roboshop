@@ -1,14 +1,19 @@
 
+# MySQL Secret
 apiVersion: v1
 kind: Secret
 metadata:
   name: mysql
   namespace: roboshop
+# Secret type
 type: Opaque
 data:
+  # Allow MySQL to start with an empty root password
   MYSQL_ALLOW_EMPTY_PASSWORD: "eWVzCg=="
 
 ---
+
+# MySQL Deployment
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -20,11 +25,13 @@ metadata:
     tier: db
 spec:
   replicas: 1
+  # Selects Pods matching these labels
   selector:
     matchLabels:
       project: roboshop
       component: mysql
       tier: db
+  # Pod template
   template:
     metadata:
       labels:
@@ -34,26 +41,33 @@ spec:
     spec:
       containers:
         - name: mysql
+          # MySQL container image
           image: satyamolleti4599/mysql:1.0.0
+          # Loads environment variables from MySQL Secret
           envFrom:
             - secretRef:
                 name: mysql
+          # MySQL container port
           ports:
             - containerPort: 3306
+
 ---
 
-
+# MySQL Service
 apiVersion: v1
 kind: Service
 metadata:
   name: mysql
   namespace: roboshop
 spec:
+  # Selects MySQL Pods using labels
   selector:
     project: roboshop
     component: mysql
-    tier: db 
+    tier: db
   ports:
-    - protocol: TCP     
-      port: 3306          
-      targetPort: 3306 
+    - protocol: TCP
+      # Service port
+      port: 3306
+      # Container port where MySQL listens
+      targetPort: 3306

@@ -1,3 +1,5 @@
+
+# Redis Deployment
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -9,11 +11,13 @@ metadata:
     tier: db
 spec:
   replicas: 1
+  # Selects Pods matching these labels
   selector:
     matchLabels:
       project: roboshop
       component: redis
       tier: db
+  # Pod template
   template:
     metadata:
       labels:
@@ -23,7 +27,9 @@ spec:
     spec:
       containers:
         - name: redis
+          # Redis container image
           image: redis:7.4.12
+          # Container CPU and memory limits and requests
           resources:
             limits:
               memory: "64Mi"
@@ -31,23 +37,27 @@ spec:
             requests:
               memory: "64Mi"
               cpu: "75m"
+          # Redis container port
           ports:
             - containerPort: 6379
 
 ---
 
-
+# Redis Service
 apiVersion: v1
 kind: Service
 metadata:
   name: redis
   namespace: roboshop
 spec:
+  # Selects Redis Pods using labels
   selector:
     project: roboshop
     component: redis
-    tier: db 
+    tier: db
   ports:
-    - protocol: TCP     
-      port: 6379          
-      targetPort: 6379 
+    - protocol: TCP
+      # Service port
+      port: 6379
+      # Container port where Redis listens
+      targetPort: 6379

@@ -1,24 +1,35 @@
+
+# Shipping Secret
 apiVersion: v1
 kind: Secret
 metadata:
   name: shipping
   namespace: roboshop
+# Secret type
 type: Opaque
 data:
-  DB_USER: "c2hpcHBpbmc="              
-  DB_PASSWORD: "Um9ib1Nob3BAMQ=="   
+  # Database username and password (Base64 encoded)
+  DB_USER: "c2hpcHBpbmc="
+  DB_PASSWORD: "Um9ib1Nob3BAMQ=="
 
 ---
+
+# Shipping ConfigMap
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: shipping
   namespace: roboshop
 data:
-  CART_ENDPOINT: "cart:8080"       
-  DB_HOST: "mysql"                 
+  # Cart service endpoint
+  CART_ENDPOINT: "cart:8080"
+
+  # MySQL service hostname
+  DB_HOST: "mysql"
 
 ---
+
+# Shipping Deployment
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -30,11 +41,13 @@ metadata:
     tier: backend
 spec:
   replicas: 1
+  # Selects Pods matching these labels
   selector:
     matchLabels:
       project: roboshop
       component: shipping
       tier: backend
+  # Pod template
   template:
     metadata:
       labels:
@@ -44,12 +57,15 @@ spec:
     spec:
       containers:
         - name: shipping
+          # Shipping container image
           image: satyamolleti4599/shipping:1.0.0
+          # Loads environment variables from ConfigMap and Secret
           envFrom:
             - configMapRef:
                 name: shipping
             - secretRef:
                 name: shipping
+          # Container resource limits and requests (currently commented)
           # resources:
           #   limits:
           #     memory: "64Mi"
@@ -57,23 +73,27 @@ spec:
           #   requests:
           #     memory: "64Mi"
           #     cpu: "100m"
+          # Shipping container port
           ports:
             - containerPort: 8080
 
 ---
 
-
+# Shipping Service
 apiVersion: v1
 kind: Service
 metadata:
   name: payment
   namespace: roboshop
 spec:
+  # Selects Shipping Pods using labels
   selector:
     project: roboshop
     component: shipping
-    tier: backend 
+    tier: backend
   ports:
-    - protocol: TCP     
-      port: 8080          
-      targetPort: 8080 
+    - protocol: TCP
+      # Service port
+      port: 8080
+      # Container port where Shipping listens
+      targetPort: 8080

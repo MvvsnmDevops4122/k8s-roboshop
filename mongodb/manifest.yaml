@@ -1,3 +1,4 @@
+# MongoDB Deployment
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -9,11 +10,13 @@ metadata:
     tier: db
 spec:
   replicas: 1
+  # Selects Pods matching these labels
   selector:
     matchLabels:
       project: roboshop
       component: mongodb
       tier: db
+  # Pod template
   template:
     metadata:
       labels:
@@ -23,7 +26,9 @@ spec:
     spec:
       containers:
         - name: mongodb
+          # MongoDB container image
           image: satyamolleti4599/mongo:1.0.0
+          # Container CPU and memory limits and requests
           resources:
             limits:
               memory: "256Mi"
@@ -31,23 +36,27 @@ spec:
             requests:
               memory: "256Mi"
               cpu: "100m"
+          # MongoDB container port
           ports:
             - containerPort: 27017
 
 ---
 
-
+# MongoDB Service
 apiVersion: v1
 kind: Service
 metadata:
   name: mongodb
   namespace: roboshop
 spec:
+  # Selects MongoDB Pods using labels
   selector:
     project: roboshop
     component: mongodb
-    tier: db 
+    tier: db
   ports:
-    - protocol: TCP     
-      port: 27017          
-      targetPort: 27017 
+    - protocol: TCP
+      # Service port
+      port: 27017
+      # Container port where MongoDB listens
+      targetPort: 27017
