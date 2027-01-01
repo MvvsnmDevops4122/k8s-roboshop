@@ -34,7 +34,7 @@ spec:
     spec:
       containers:
         - name: mysql
-          image: satyamolleti4599/mongo:1.0.0
+          image: satyamolleti4599/mysql:1.0.0
           envFrom:
             - secretRef:
                 name: mysql
@@ -47,7 +47,6 @@ spec:
               cpu: "100m"
           ports:
             - containerPort: 3306
-
 ---
 
 
