@@ -50,13 +50,13 @@ spec:
                 name: shipping
             - secretRef:
                 name: shipping
-          resources:
-            limits:
-              memory: "64Mi"
-              cpu: "100m"
-            requests:
-              memory: "64Mi"
-              cpu: "100m"
+          # resources:
+          #   limits:
+          #     memory: "64Mi"
+          #     cpu: "100m"
+          #   requests:
+          #     memory: "64Mi"
+          #     cpu: "100m"
           ports:
             - containerPort: 8080
 
