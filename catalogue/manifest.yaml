@@ -16,38 +16,73 @@ metadata:
     project: roboshop
     component: catalogue
     tier: backend
+
 spec:
   replicas: 1
+
   selector:
     matchLabels:
       project: roboshop
       component: catalogue
       tier: backend
+
   template:
     metadata:
       labels:
         project: roboshop
         component: catalogue
         tier: backend
+
     spec:
       containers:
         - name: catalogue
           image: satyamolleti4599/catalogue:1.0.0
+
+          # Load environment variables from ConfigMap
           envFrom:
             - configMapRef:
                 name: catalogue
+
+          # Container resource requests and limits
           resources:
-            limits:
-              memory: "64Mi"
-              cpu: "100m"
             requests:
               memory: "64Mi"
               cpu: "100m"
+            limits:
+              memory: "64Mi"
+              cpu: "100m"
+
+          # Expose application port
           ports:
             - containerPort: 8080
 
----
+          # Startup Probe - Checks whether the application has started successfully
+          startupProbe:
+            httpGet:
+              path: /health            # HTTP endpoint to check
+              port: 8080               # Application port
+            periodSeconds: 40           # Perform health check every 40 seconds
+            failureThreshold: 30        # Allow 30 consecutive failures before restarting the container
 
+          # Liveness Probe - Checks whether the application is running properly
+          livenessProbe:
+            httpGet:
+              path: /health            # HTTP endpoint to check
+              port: 8080               # Application port
+            initialDelaySeconds: 10     # Wait 10 seconds before the first check (after startup succeeds)
+            periodSeconds: 5            # Perform health check every 5 seconds
+            failureThreshold: 3         # Restart the container after 3 consecutive failures
+
+          # Readiness Probe - Checks whether the application is ready to receive traffic
+          readinessProbe:
+            httpGet:
+              path: /health            # HTTP endpoint to check
+              port: 8080               # Application port
+            initialDelaySeconds: 5      # Wait 5 seconds before the first check (after startup succeeds)
+            periodSeconds: 5            # Perform health check every 5 seconds
+            failureThreshold: 3         # Remove the Pod from ready Service endpoints after 3 consecutive failures
+
+---
 
 apiVersion: v1
 kind: Service
