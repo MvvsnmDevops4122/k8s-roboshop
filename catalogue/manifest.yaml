@@ -61,7 +61,7 @@ spec:
             httpGet:
               path: /health            # HTTP endpoint to check
               port: 8080               # Application port
-            periodSeconds: 40           # Perform health check every 40 seconds
+            periodSeconds: 10           # Perform health check every 10 seconds
             failureThreshold: 30        # Allow 30 consecutive failures before restarting the container
 
           # Liveness Probe - Checks whether the application is running properly
